@@ -12,7 +12,7 @@ services:
             - .env
         volumes:
             # Persister la base et les fichiers générés sans monter le code source de l'hôte.
-            - database_data:/var/www/html/database/database.sqlite
+            - ./database/database.sqlite:/var/www/html/database/database.sqlite
             - storage_data:/var/www/html/storage
         environment:
             # APP_DEBUG reste désactivé par défaut ; le définir explicitement à true pour déboguer en local.
