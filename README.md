@@ -82,6 +82,10 @@ Construisez et démarrez le conteneur :
 docker compose up -d --build
 ```
 
+Le fichier Compose charge les variables de `.env`, conserve la base SQLite et les fichiers de stockage dans des volumes Docker, et ne monte pas le code source de l'hôte dans le conteneur. Les dépendances de développement sont incluses par défaut pour permettre les seeders de démonstration.
+
+Pour une image de production, définissez dans votre environnement `APP_ENV=production`, `APP_DEBUG=false` et `INSTALL_DEV_DEPENDENCIES=false` avant la construction. N'exécutez pas les seeders de démonstration en production.
+
 Générez la clé Laravel et initialisez la base de données :
 
 ```bash
@@ -146,7 +150,7 @@ Les paramètres sont définis dans le fichier `.env`. Les principales variables 
 | `MISTRAL_API_KEY` | Clé API nécessaire à la génération de voyages par IA |
 | `UNSPLASH_ACCESS_KEY` | Clé API utilisée pour récupérer des images de destinations |
 
-Sans clé Mistral valide, la génération par IA ne peut pas fonctionner. Les fonctionnalités dépendant d'un service externe nécessitent une configuration correspondante.
+Le modèle `.env.example` désactive le mode debug par défaut. En production, définissez également `APP_ENV=production` et `INSTALL_DEV_DEPENDENCIES=false`. Sans clé Mistral valide, la génération par IA ne peut pas fonctionner. Les fonctionnalités dépendant d'un service externe nécessitent une configuration correspondante.
 
 **Sécurité :** ne publiez jamais votre fichier `.env`, vos clés API ou des identifiants réels. Utilisez des valeurs propres à votre environnement.
 
