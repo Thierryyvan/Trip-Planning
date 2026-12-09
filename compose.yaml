@@ -1,0 +1,22 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        ports:
+            - '8000:80'
+        volumes:
+            - '.:/var/www/html'
+            - '/var/www/html/vendor'
+            - '/var/www/html/node_modules'
+        environment:
+            APP_ENV: local
+            APP_DEBUG: true
+            DB_CONNECTION: sqlite
+            DB_DATABASE: /var/www/html/database/database.sqlite
+        networks:
+            - tripplanner
+
+networks:
+    tripplanner:
+        driver: bridge
