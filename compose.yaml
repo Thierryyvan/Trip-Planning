@@ -4,19 +4,19 @@ services:
             context: .
             dockerfile: Dockerfile
             args:
-                # Passer INSTALL_DEV_DEPENDENCIES=true uniquement pour une image de développement.
-                INSTALL_DEV_DEPENDENCIES: ${INSTALL_DEV_DEPENDENCIES:-false}
+                # En local, Faker est nécessaire au seeding ; passer false en production.
+                INSTALL_DEV_DEPENDENCIES: ${INSTALL_DEV_DEPENDENCIES:-true}
         ports:
             - '8000:80'
+        env_file:
+            - .env
         volumes:
-            # Montage pratique pour le développement local ; à retirer pour un déploiement immuable.
-            - '.:/var/www/html'
-            - '/var/www/html/vendor'
-            - '/var/www/html/node_modules'
-            - '/var/www/html/public/build'
+            # Persister la base et les fichiers générés sans monter le code source de l'hôte.
+            - database_data:/var/www/html/database/database.sqlite
+            - storage_data:/var/www/html/storage
         environment:
-            # Valeurs sûres par défaut ; définir APP_ENV=local et APP_DEBUG=true dans l'environnement local si nécessaire.
-            APP_ENV: ${APP_ENV:-production}
+            # APP_DEBUG reste désactivé par défaut ; le définir explicitement à true pour déboguer en local.
+            APP_ENV: ${APP_ENV:-local}
             APP_DEBUG: ${APP_DEBUG:-false}
             DB_CONNECTION: sqlite
             DB_DATABASE: /var/www/html/database/database.sqlite
@@ -26,3 +26,7 @@ services:
 networks:
     tripplanner:
         driver: bridge
+
+volumes:
+    database_data:
+    storage_data:
