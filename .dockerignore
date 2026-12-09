@@ -1,0 +1,22 @@
+# Correction sécurité : exclure les secrets et fichiers locaux du contexte Docker.
+.env
+.env.*
+!.env.example
+
+.git
+.github
+.idea
+.vscode
+.DS_Store
+*.log
+
+/vendor
+/node_modules
+/public/build
+/public/hot
+/storage/*.key
+/database/database.sqlite
+
+# Artefacts locaux et fichiers temporaires.
+.phpunit.cache
+.phpunit.result.cache
