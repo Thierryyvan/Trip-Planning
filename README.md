@@ -1,244 +1,257 @@
-# Trip Planner 🗺️
+# Trip Planning
 
-Application web de planification de voyages développée avec Laravel 12.
-Organisez vos destinations, activités, hébergements et budget en un seul endroit.
+Application web de planification de voyages développée avec **Laravel 12**. Elle permet de créer et gérer des voyages, leurs destinations, activités, hébergements et moyens de transport, tout en suivant leur budget. Le projet intègre également une fonctionnalité de génération de voyages assistée par l'IA.
+
+**Repository:** [github.com/Thierryyvan/Trip-Planning](https://github.com/Thierryyvan/Trip-Planning)
+
+> **Projet universitaire réalisé en équipe.** Ce dépôt est une copie personnelle du projet. Les fonctionnalités décrites correspondent au projet ; elles ne signifient pas que chaque partie a été développée individuellement par le propriétaire de ce dépôt.
 
 ---
 
-## Prérequis
+## Fonctionnalités | Features
 
-### Avec Docker (recommandé)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+### Gestion des voyages
+- Consulter les voyages publics et rechercher un voyage.
+- Créer, consulter, modifier et supprimer ses propres voyages.
+- Organiser un voyage autour de destinations, activités, hébergements et transports.
+- Calculer automatiquement le coût total à partir des éléments associés.
 
-### Sans Docker
-- PHP 8.4+
-- Composer
-- Node.js 18+
-- npm
+### Génération assistée par IA
+- Générer une proposition de voyage à partir d'une description en langage naturel.
+- Utiliser l'API **Mistral AI** pour proposer destinations, activités, hébergements et transports.
+
+### Comptes et administration
+- Inscription, connexion et déconnexion.
+- Gestion du profil et du mot de passe.
+- Vérification d'adresse e-mail et procédure de réinitialisation du mot de passe.
+- Espace d'administration protégé pour gérer les voyages et leurs éléments associés.
+
+### Interface
+- Pages publiques : accueil, liste et détail des voyages, formulaire de contact.
+- Interface web construite avec Blade, Tailwind CSS et Alpine.js.
+
+---
+
+## Stack technique | Tech stack
+
+| Technologie | Utilisation |
+|---|---|
+| PHP 8.2+ | Langage backend |
+| Laravel 12 | Framework backend |
+| SQLite | Base de données par défaut |
+| Blade | Templates côté serveur |
+| Tailwind CSS | Styles |
+| Alpine.js | Interactions frontend |
+| Vite | Build et serveur frontend |
+| Docker / Apache | Environnement conteneurisé |
+| Mistral AI | Génération de voyages |
+| Unsplash API | Images de destinations |
 
 ---
 
 ## Installation
 
-### Avec Docker (recommandé — fonctionne sur Windows, Mac et Linux)
+### Prérequis
+
+**Avec Docker**
+- Docker Desktop ou Docker Engine avec Docker Compose.
+
+**Sans Docker**
+- PHP 8.2 ou supérieur et les extensions requises par Laravel.
+- Composer.
+- Node.js et npm.
+
+### Option 1 — Docker (Apache)
+
+Clonez le dépôt :
+
 ```bash
-# 1. Cloner le projet
-
-# Avoir un compte github pour pouvoir accéder au repo
-
-git clone https://github.com/MIASHS-UGA-PWS/projet-trip-2026-l-akatsuki
-cd projet-trip-2026-l-akatsuki
-
-# 2. Copier le fichier de configuration
-cp .env.example .env
-
-# 3. Lancer les containers Docker
-docker compose up -d
-
-# 4. Entrer dans le container
-docker compose exec app bash
-
-# 5. Installer les dépendances PHP
-composer install
-
-# 6. Générer la clé d'application
-php artisan key:generate
-
-# 7. Créer la base de données et insérer les données de test
-php artisan migrate:fresh --seed
-
-# 8. Quitter le container
-exit
+git clone https://github.com/Thierryyvan/Trip-Planning.git
+cd Trip-Planning
 ```
 
-Ouvrir [http://localhost:8000](http://localhost:8000)
+Créez le fichier d'environnement :
 
----
-
-### Sans Docker (développement local)
 ```bash
-# 1. Cloner le projet
-git clone https://github.com/MIASHS-UGA-PWS/projet-trip-2026-l-akatsuki
-cd projet-trip-2026-l-akatsuki
-
-# 2. Copier le fichier de configuration
 cp .env.example .env
+```
 
-# 3. Installer les dépendances PHP
+Construisez et démarrez le conteneur :
+
+```bash
+docker compose up -d --build
+```
+
+Générez la clé Laravel et initialisez la base de données :
+
+```bash
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+
+L'application est accessible à l'adresse :
+
+[http://localhost:8000](http://localhost:8000)
+
+Pour arrêter les conteneurs :
+
+```bash
+docker compose down
+```
+
+### Option 2 — Installation locale
+
+Clonez le dépôt et installez les dépendances :
+
+```bash
+git clone https://github.com/Thierryyvan/Trip-Planning.git
+cd Trip-Planning
+
+cp .env.example .env
 composer install
-
-# 4. Installer les dépendances JavaScript
 npm install
+```
 
-# 5. Générer la clé d'application
+Assurez-vous que le fichier SQLite existe, puis générez la clé et exécutez les migrations :
+
+```bash
+touch database/database.sqlite
 php artisan key:generate
+php artisan migrate --seed
+```
 
-# 6. Créer la base de données et insérer les données de test
-php artisan migrate:fresh --seed
+Lancez les services de développement :
 
-# 7. Lancer le serveur de développement
+```bash
 composer run dev
 ```
 
-Ouvrir [http://localhost:8000](http://localhost:8000)
+L'application est accessible à l'adresse [http://localhost:8000](http://localhost:8000).
+
+Pour compiler les ressources frontend pour un build :
+
+```bash
+npm run build
+```
 
 ---
 
 ## Configuration
 
-Après avoir copié `.env.example` en `.env`, les variables suivantes peuvent être configurées :
+Les paramètres sont définis dans le fichier `.env`. Les principales variables spécifiques au projet sont :
 
-| Variable | Description | Obligatoire |
-|----------|-------------|-------------|
-| `APP_KEY` | Clé d'application (générée avec `php artisan key:generate`) | ✅ Oui |
-| `MISTRAL_API_KEY` | Clé API Mistral pour la génération de voyage par IA | ❌ Non (fonctionnalité désactivée sans clé) |
+| Variable | Rôle |
+|---|---|
+| `APP_KEY` | Clé de chiffrement Laravel, générée avec `php artisan key:generate` |
+| `MISTRAL_API_KEY` | Clé API nécessaire à la génération de voyages par IA |
+| `UNSPLASH_ACCESS_KEY` | Clé API utilisée pour récupérer des images de destinations |
 
----
+Sans clé Mistral valide, la génération par IA ne peut pas fonctionner. Les fonctionnalités dépendant d'un service externe nécessitent une configuration correspondante.
 
-## Comptes de test
-
-| Rôle | Email | Mot de passe | Accès |
-|------|-------|--------------|-------|
-| Admin | admin@example.com | adminadmin | `/admin/*` + toutes les pages |
-| Utilisateur | test@example.com | testtest | `/my-trips/*` + pages publiques |
-| Utilisateur | test2@example.com | testtest | `/my-trips/*` + pages publiques |
+**Sécurité :** ne publiez jamais votre fichier `.env`, vos clés API ou des identifiants réels. Utilisez des valeurs propres à votre environnement.
 
 ---
 
-## Fonctionnalités
+## Calcul du budget
 
-### 1. Pages publiques
+Le coût total d'un voyage est calculé à partir de ses éléments :
 
-| Fonctionnalité | URL | Description |
-|----------------|-----|-------------|
-| Accueil | `/` | Affiche les 3 derniers voyages |
-| Liste des voyages | `/trips` | Tous les voyages avec barre de recherche |
-| Détail d'un voyage | `/trips/{id}` | Détail avec destinations et coût total |
-| Contact | `/contact` | Formulaire de contact avec validation |
-
-**Comment tester :**
-- Rendez-vous sur `/trips` et tapez un mot dans la barre de recherche
-- Cliquez sur "Voir le détail" pour voir un voyage avec son coût total calculé dynamiquement
-- Remplissez le formulaire `/contact` — essayez de soumettre un email invalide pour voir la validation
+- **Activités :** prix par personne × nombre de personnes.
+- **Hébergements :** prix par nuit × nombre de nuits.
+- **Transports :** prix par personne × nombre de personnes, ou tarif forfaitaire selon le type de tarification.
 
 ---
 
-### 2. Authentification
+## Structure du projet
 
-| Fonctionnalité | URL | Description |
-|----------------|-----|-------------|
-| Connexion | `/login` | Formulaire de connexion |
-| Inscription | `/register` | Créer un compte |
-| Déconnexion | Bouton "Logout" | Dans la navbar |
-| Profil | `/profile` | Modifier ses informations et mot de passe |
+Le dépôt suit l'organisation habituelle d'une application Laravel :
 
-**Comment tester :**
-- Connectez-vous avec `test@example.com` / `testtest`
-- Modifiez votre nom dans `/profile`
-- Déconnectez-vous et reconnectez-vous
-
----
-
-### 3. Espace utilisateur — Mes voyages
-
-| Fonctionnalité | URL | Description |
-|----------------|-----|-------------|
-| Mes voyages | `/my-trips` | Liste des voyages de l'utilisateur connecté |
-| Créer un voyage | `/my-trips/create` | Formulaire de création |
-| Détail | `/my-trips/{id}` | Voyage complet avec destinations, activités, hébergements, transports |
-| Modifier | `/my-trips/{id}/edit` | Modifier les infos du voyage |
-| Supprimer | Bouton 🗑️ | Sur la liste |
-
-**Comment tester :**
-1. Connectez-vous avec `test@example.com` / `testtest`
-2. Rendez-vous sur `/my-trips`
-3. Cliquez sur "+ Nouveau voyage" et créez un voyage
-4. Sur la page détail, ajoutez une destination, des activités, un hébergement et un transport
-5. Vérifiez que le coût total se met à jour automatiquement
-
----
-
-### 4. Génération de voyage par IA
-
-**Comment tester :**
-1. Configurez `MISTRAL_API_KEY` dans votre `.env`
-2. Connectez-vous avec n'importe quel compte
-3. Rendez-vous sur `/my-trips/create`
-4. Dans la section "✨ Générer avec l'IA", décrivez votre voyage :
-   > "Je veux un voyage d'un mois au Japon pour 2 personnes avec des activités culturelles et des hébergements confortables"
-5. Cliquez sur "Générer" — le voyage complet est créé automatiquement avec destinations, activités, hébergements et transports
-
----
-
-### 5. Espace administration
-
-> Accessible uniquement avec le compte admin (`admin@example.com` / `adminadmin`)
-
-| Fonctionnalité | URL | Description |
-|----------------|-----|-------------|
-| Voyages | `/admin/trips` | CRUD complet des voyages |
-| Destinations | `/admin/destinations` | CRUD complet des destinations |
-| Activités | `/admin/activities` | CRUD complet des activités |
-| Hébergements | `/admin/accommodations` | CRUD complet des hébergements |
-| Transports | `/admin/transports` | CRUD complet des transports |
-
-**Comment tester :**
-1. Connectez-vous avec `admin@example.com` / `adminadmin`
-2. Cliquez sur le menu "Admin" dans la navbar
-3. Essayez de créer, modifier et supprimer un voyage
-4. Essayez d'accéder à `/admin/trips` avec un compte non-admin → vous obtenez une erreur 403
-
----
-
-### 6. Calcul du coût total dynamique
-
-Le coût total est calculé dynamiquement à partir des règles suivantes :
-
-- **Activités** : `prix_par_personne × nombre_de_personnes`
-- **Hébergements** : `prix_par_nuit × nombre_de_nuits`
-- **Transports** :
-  - Si `par_personne` : `prix × nombre_de_personnes`
-  - Si `forfait` : `prix`
-
-**Comment tester :**
-1. Rendez-vous sur `/trips/{id}` ou `/my-trips/{id}`
-2. Le coût total s'affiche en bas de la page
-3. Ajoutez/supprimez des éléments et rechargez la page pour voir le total se mettre à jour
-
----
-
-### 7. Validation des formulaires
-
-**Comment tester :**
-- Sur `/contact` : soumettez le formulaire vide → les erreurs s'affichent
-- Sur `/admin/trips/create` : mettez une date de fin avant la date de début → erreur
-- Sur `/admin/activities/create` : mettez une date en dehors des dates du voyage → erreur
-- Sur `/admin/accommodations/create` : mettez une capacité inférieure au nombre de personnes → erreur
-
----
-
-## Stack technique
-
-| Technologie | Usage |
-|-------------|-------|
-| Laravel 12 | Framework PHP backend |
-| PHP 8.4 | Langage backend |
-| SQLite | Base de données |
-| Bulma CSS | Framework CSS |
-| Font Awesome | Icônes |
-| Laravel Breeze | Authentification |
-| Mistral AI | Génération de voyage par IA |
-| Docker + Apache | Conteneurisation |
+```text
+app/
+  Http/
+    Controllers/
+      Admin/
+      ...
+    Middleware/
+  Models/
+database/
+  factories/
+  migrations/
+  seeders/
+resources/
+  views/
+  ...
+routes/
+  web.php
+tests/
+```
 
 ---
 
 ## Commandes utiles
+
 ```bash
-# Réinitialiser la base de données
+# Exécuter les tests
+php artisan test
+
+# Appliquer les migrations
+php artisan migrate
+
+# Réinitialiser la base et réinsérer les données de démonstration
 php artisan migrate:fresh --seed
 
-# Dans Docker
-docker compose up -d        # Démarrer
-docker compose down         # Arrêter
-docker compose exec app bash # Entrer dans le container
+# Compiler les ressources frontend
+npm run build
+
+# Démarrer / arrêter Docker
+docker compose up -d
+docker compose down
 ```
+
+> `migrate:fresh` supprime les tables existantes avant de les recréer. À utiliser uniquement sur une base de développement ou de test.
+
+---
+
+## English
+
+**Trip Planning** is a Laravel 12 web application for organizing trips, destinations, activities, accommodation and transportation while tracking the overall budget. It also includes an AI-assisted trip generation feature powered by the Mistral API.
+
+### Main features
+- Browse and search public trips.
+- Create, view, update and delete personal trips.
+- Manage destinations, activities, accommodation and transportation.
+- Automatically calculate trip costs.
+- Generate trip suggestions using Mistral AI.
+- User registration, authentication, profile management and password reset.
+- Protected administration area for managing trips and related resources.
+- Public pages and a contact form.
+
+### Technologies
+PHP 8.2+, Laravel 12, SQLite, Blade, Tailwind CSS, Alpine.js, Vite, Docker, Apache, Mistral AI and Unsplash API.
+
+### Quick start
+
+```bash
+git clone https://github.com/Thierryyvan/Trip-Planning.git
+cd Trip-Planning
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+
+Open [http://localhost:8000](http://localhost:8000).
+
+For local development without Docker, install PHP dependencies with `composer install`, frontend dependencies with `npm install`, create the SQLite database, run `php artisan key:generate` and `php artisan migrate --seed`, then start the application with `composer run dev`.
+
+Configure `MISTRAL_API_KEY` and `UNSPLASH_ACCESS_KEY` in your local `.env` file to enable the corresponding external integrations. Never commit secrets or real credentials.
+
+---
+
+## Note de sécurité
+
+Les données de démonstration créées par les seeders sont destinées au développement. Les comptes et mots de passe de démonstration ne sont volontairement pas publiés dans ce README. **Ne déployez pas les comptes de démonstration ni les paramètres de développement sur un environnement accessible au public.** Vérifiez et remplacez les identifiants définis dans les seeders avant tout déploiement.
+
+## Auteur
+
+Dépôt personnel : [Thierryyvan](https://github.com/Thierryyvan)
