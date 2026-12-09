@@ -1,8 +1,10 @@
+# Fichiers d'environnement : ne jamais versionner les secrets.
+.env
+.env.*
+!.env.example
+
 *.log
 .DS_Store
-.env
-.env.backup
-.env.production
 .phpactor.json
 .phpunit.result.cache
 /.fleet
